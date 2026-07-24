@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Running Total</title>
+<style>
+  :root{
+    --ink:#1c1a17;
+    --paper:#faf7f0;
+    --rule:#c9c0ac;
+    --accent:#8a3b2b;
+    --mono: 'Courier New', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --serif: Georgia, 'Times New Roman', serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--serif);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:24px;
+  }
+  .card{
+    width:100%;
+    max-width:480px;
+    border:1px solid var(--rule);
+    border-radius:2px;
+    background:#fff;
+    padding:28px 28px 24px;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 4px;
+  }
+  h1{
+    font-size:17px;
+    line-height:1.35;
+    font-weight:600;
+    margin:0 0 18px;
+    border-bottom:1px solid var(--rule);
+    padding-bottom:14px;
+  }
+  .total{
+    font-family:var(--mono);
+    font-size:46px;
+    line-height:1;
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+    margin:6px 0 4px;
+    word-break:break-all;
+  }
+  .subline{
+    text-align:right;
+    font-family:var(--mono);
+    font-size:12px;
+    color:#777;
+    margin-bottom:4px;
+  }
+  .asof{
+    text-align:right;
+    font-family:var(--mono);
+    font-size:11px;
+    color:#a39a86;
+  }
+  /* ---- Config lives here. Edit these three lines to set up the counter. ---- */
+</style>
+</head>
+<body>
+  <div class="card">
+    <p class="eyebrow" id="eyebrow">Live Tally</p>
+    <h1 id="heading">Running Total</h1>
+
+    <div class="total" id="totalDisplay">0</div>
+    <div class="subline" id="rateDisplay"></div>
+    <div class="asof" id="asOf"></div>
+  </div>
+
+<script>
+  /* ============ EDIT THESE VALUES TO CONFIGURE THE COUNTER ============ */
+  const START_VALUE   = 0;                              // number it starts at
+  const START_TIME    = "2026-07-01T00:00:00-04:00";    // counting begins (midnight, July 1 2026, Eastern)
+  const END_TIME       = "2027-07-01T00:00:00-04:00";    // counting ends / total is reached (midnight, July 1 2027, Eastern)
+  const END_VALUE      = 910000;                         // total reached at END_TIME
+  const INTERVAL_SECS = 60;                              // interval length, in seconds (60 = per minute)
+  const PREFIX        = "$";
+  const HEADING       = "Current excess amount TOSI Water and Sewer has made in FY2027";
+  const EYEBROW       = "TOSI Water & Sewer — FY2027";
+  /* ====================================================================== */
+  // Rate is computed automatically from the start/end dates and total, so it
+  // doesn't need to be worked out by hand — change the dates or END_VALUE
+  // above and it recalculates.
+
+  function fmt(n){
+    const rounded = Math.round(n * 100) / 100;
+    return rounded.toLocaleString(undefined, {maximumFractionDigits: 2});
+  }
+
+  const startMs = new Date(START_TIME).getTime();
+  const endMs = new Date(END_TIME).getTime();
+  const totalTicks = Math.floor((endMs - startMs) / 1000 / INTERVAL_SECS);
+  const STEP = (END_VALUE - START_VALUE) / totalTicks;
+
+  const nowMs = Date.now();
+  const elapsedSecs = Math.max(0, Math.min(nowMs, endMs) - startMs) / 1000;
+  const ticks = Math.min(totalTicks, Math.floor(elapsedSecs / INTERVAL_SECS));
+  const current = nowMs < startMs ? START_VALUE : (nowMs >= endMs ? END_VALUE : START_VALUE + ticks * STEP);
+
+  document.getElementById('heading').textContent = HEADING;
+  document.getElementById('eyebrow').textContent = EYEBROW;
+  document.getElementById('totalDisplay').textContent = PREFIX + fmt(current);
+  document.getElementById('rateDisplay').textContent = `+${PREFIX}${fmt(STEP)} every ${INTERVAL_SECS}s · reaches ${PREFIX}${fmt(END_VALUE)} on ${new Date(endMs).toLocaleDateString(undefined,{dateStyle:'medium'})}`;
+  document.getElementById('asOf').textContent = 'as of ' + new Date(nowMs).toLocaleString(undefined, {
+    dateStyle: 'medium', timeStyle: 'short'
+  });
+</script>
+</body>
+</html>
